@@ -15,6 +15,9 @@ project:
         using-rachis-target: https://use.rachis.org/en/latest/
         gut-to-soil-target: https://gut-to-soil-tutorial.readthedocs.io/en/latest/
         cancer-intervention-target: https://cancer-intervention-tutorial.readthedocs.io/en/latest/
+        # q2doc's generated plugin reference pages link each parameter type
+        # (xref:q2doc-api-target#qiime2.plugin.Int, ...) to the Plugin API.
+        q2doc-api-target: https://develop.rachis.org/en/latest/
 
     plugins:
         - type: executable
