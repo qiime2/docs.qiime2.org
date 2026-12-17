@@ -31,6 +31,9 @@
   matching section or page of the tutorial's own site (not checked), because the
   embedded headings have no ids here.
 
+  The old install pages (/<release>/install/ and the pages under it) are the one
+  exception: the script sends them straight to https://install.qiime2.org.
+
   Read the Docs takes this page from the default version (`stable`), which the
   direct-upload workflow updates on every push to the newest release branch, so a
   change here reaches production once it is on that branch.
@@ -146,6 +149,7 @@ if (window.plausible) {
 <script>
 (function () {
 	var OLD_HOST = 'https://docs.qiime2.org';
+	var INSTALL_URL = 'https://install.qiime2.org';
 
 	// A release (/2024.10/...) or the Jupyter Book tutorials (/jupyterbooks/...).
 	var OLD_PATH = /^\/(2\.0\.\d+|20\d\d\.\d+|jupyterbooks)(\/.*)?$/;
@@ -229,6 +233,15 @@ if (window.plausible) {
 	}
 	var top = match[1];
 	var rest = match[2] || '/';
+
+	// Old install pages (/<release>/install/ and the pages under it) go straight to
+	// the current install instructions; replace() keeps this page out of the
+	// browser's history, so the Back button doesn't return here and redirect again.
+	if (top !== 'jupyterbooks' && /^\/install(\/|$)/.test(rest)) {
+		location.replace(INSTALL_URL);
+		return;
+	}
+
 	var root = document.documentElement;
 	// Always the old host, even when this page is served from amplicon-docs or a preview.
 	var oldUrl = OLD_HOST + path;
