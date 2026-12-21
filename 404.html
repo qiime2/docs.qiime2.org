@@ -262,8 +262,11 @@ if (window.plausible) {
 	document.getElementById('archive-file').textContent = top + '.zip';
 	document.getElementById('archive-path').textContent = top + rest;
 
+	// Every old Sphinx page was a directory (<page>/index.html), so <page>.html,
+	// <page>/index.html, <page>/ and <page> all name the same page: write them as
+	// <page>/ before matching.
 	if (top !== 'jupyterbooks') {
-		suggest(rest.replace(/\/index\.html$/, '/').replace(/\.html$/, '/'));
+		suggest(rest.replace(/\/index\.html$/, '/').replace(/\.html$/, '/').replace(/([^\/])$/, '$1/'));
 	} else {
 		suggestCit(rest);
 	}
