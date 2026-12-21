@@ -24,15 +24,16 @@
   in the script's TUTORIALS table), after checking with a request to this site
   that the page exists in the version being served; for an old plugin page whose
   plugin has no reference page here, it points to the rachis Library instead.
+  The old install pages (/<release>/install/ and the pages under it) suggest the
+  library's install page, and the old data-resources page its data resources
+  page (INSTALL_URL and DATA_RESOURCES_URL in the script; neither checked).
   Of the Jupyter Book tutorials, only the Cancer Microbiome Intervention Tutorial
   (/jupyterbooks/cancer-microbiome-intervention-tutorial/...) has a successor, the
   Cancer Intervention Tutorial: its top page suggests the page here that embeds
   it (checked the same way), and each chapter or data-preparation notebook the
   matching section or page of the tutorial's own site (not checked), because the
   embedded headings have no ids here.
-
-  The old install pages (/<release>/install/ and the pages under it) are the one
-  exception: the script sends them straight to https://install.qiime2.org.
+  A suggestion, or the pointer to the rachis Library, appears in a highlighted box.
 
   Read the Docs takes this page from the default version (`stable`), which the
   direct-upload workflow updates on every push to the newest release branch, so a
@@ -84,7 +85,20 @@
 		font-size: 0.95em;
 		overflow-wrap: anywhere;
 	}
+	/* The suggested page (or the rachis Library), shown by the script. */
+	.suggestion {
+		background-color: #fff;
+		border: 2px solid #1f6feb;
+		border-left-width: 8px;
+		border-radius: 4px;
+		padding: 12px 16px;
+		margin: 1em 0;
+	}
 	#suggestion-link {
+		display: inline-block;
+		margin-top: 0.5em;
+		font-size: 1.1em;
+		font-weight: bold;
 		overflow-wrap: anywhere;
 	}
 	/* Sections switched on by the script below. */
@@ -122,9 +136,9 @@
 		<p>The address you followed: <code id="old-url"></code></p>
 
 		<h2>Interested in the most up-to-date documentation?</h2>
-		<!-- One of these two is switched on by the script for old plugin, action and tutorial pages. -->
-		<p id="suggestion" hidden>You might find the information you're looking for in the most recent version of the documentation at: <a id="suggestion-link"></a>.</p>
-		<p id="library" hidden>The <a href="https://news.rachis.org/en/latest/glossary/#term-plugin">plugin</a> you're looking for doesn't seem to be included in QIIME 2. You may be able to find it on the <a href="https://news.rachis.org/en/latest/glossary/#term-rachis-library"><code>rachis</code> Library</a> instead at <a href="https://library.rachis.org">https://library.rachis.org</a>.</p>
+		<!-- One of these two is switched on by the script for old install, data-resources, plugin, action and tutorial pages. -->
+		<p id="suggestion" class="suggestion" hidden>Based on the link you were trying to follow, we think you're likely to find what you're looking for at this page:<br><a id="suggestion-link"></a></p>
+		<p id="library" class="suggestion" hidden>The <a href="https://news.rachis.org/en/latest/glossary/#term-plugin">plugin</a> you're looking for doesn't seem to be included in QIIME 2. You may be able to find it on the <a href="https://news.rachis.org/en/latest/glossary/#term-rachis-library"><code>rachis</code> Library</a> instead at <a href="https://library.rachis.org">https://library.rachis.org</a>.</p>
 		<p><span id="start">Start</span> from the <a href="/">documentation home page</a>. If you can't find what you were looking for there, ask on the <a href="https://forum.qiime2.org">QIIME 2 Forum</a>.</p>
 
 		<h2>Need something from the old documentation?</h2>
@@ -149,7 +163,9 @@ if (window.plausible) {
 <script>
 (function () {
 	var OLD_HOST = 'https://docs.qiime2.org';
-	var INSTALL_URL = 'https://install.qiime2.org';
+	// Suggested for the old install pages and the old data-resources page.
+	var INSTALL_URL = 'https://library.rachis.org/install/qiime2';
+	var DATA_RESOURCES_URL = 'https://library.rachis.org/data-resources';
 
 	// A release (/2024.10/...) or the Jupyter Book tutorials (/jupyterbooks/...).
 	var OLD_PATH = /^\/(2\.0\.\d+|20\d\d\.\d+|jupyterbooks)(\/.*)?$/;
@@ -161,6 +177,7 @@ if (window.plausible) {
 		'overview': 'explanations/conceptual-overview/',
 		'moving-pictures': 'tutorials/gut-to-soil/',
 		'moving-pictures-usage': 'tutorials/gut-to-soil/',
+		'pd-mice': 'tutorials/gut-to-soil/',
 		'importing': 'how-to-guides/how-to-import/',
 		'exporting': 'how-to-guides/how-to-export/',
 		'metadata': 'https://use.rachis.org/en/stable/references/metadata/',
@@ -234,14 +251,6 @@ if (window.plausible) {
 	var top = match[1];
 	var rest = match[2] || '/';
 
-	// Old install pages (/<release>/install/ and the pages under it) go straight to
-	// the current install instructions; replace() keeps this page out of the
-	// browser's history, so the Back button doesn't return here and redirect again.
-	if (top !== 'jupyterbooks' && /^\/install(\/|$)/.test(rest)) {
-		location.replace(INSTALL_URL);
-		return;
-	}
-
 	var root = document.documentElement;
 	// Always the old host, even when this page is served from amplicon-docs or a preview.
 	var oldUrl = OLD_HOST + path;
@@ -259,7 +268,8 @@ if (window.plausible) {
 		suggestCit(rest);
 	}
 
-	// Suggest the current page for an old plugin page (/plugins/available/<plugin>/),
+	// Suggest the current page for an old install page (/install/ and the pages
+	// under it), the data-resources page, a plugin page (/plugins/available/<plugin>/),
 	// action page (.../<plugin>/<action>/; old releases wrote actions with
 	// underscores, the current anchors use hyphens), plugin list or listed tutorial.
 	// A page of this site is suggested only if this version has it, with an action's
@@ -268,7 +278,11 @@ if (window.plausible) {
 	function suggest(page) {
 		var m, target;
 		var plugin = false;
-		if ((m = page.match(/^\/tutorials\/([^\/]+)\/$/)) && TUTORIALS.hasOwnProperty(m[1])) {
+		if (/^\/install(\/|$)/.test(page)) {
+			target = INSTALL_URL;
+		} else if (/^\/data-resources\/?$/.test(page)) {
+			target = DATA_RESOURCES_URL;
+		} else if ((m = page.match(/^\/tutorials\/([^\/]+)\/$/)) && TUTORIALS.hasOwnProperty(m[1])) {
 			target = TUTORIALS[m[1]];
 		} else if ((m = page.match(/^\/plugins\/available\/([^\/]+)\/(?:([^\/]+)\/)?$/))) {
 			target = 'references/plugins/' + m[1] + '/';
