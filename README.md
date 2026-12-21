@@ -10,7 +10,8 @@ It is self-contained (inline CSS, JavaScript and logo) because Read the Docs ser
 Read the Docs takes it from the default version (`stable`), which the direct-upload workflow updates on each push to the newest release branch, so a change to it goes live once it is on that branch.
 The page also recognizes an old-docs path under a `/<language>/<version>/` prefix, because the project's "HTML to clean URL" redirect sends a missing `/<page>.html` (such as a page of the old Jupyter Book tutorial) to `/en/stable/<page>/`; for `/jupyterbooks/...` it turns the trailing `/` back into `.html`.
 For an old plugin, action or tutorial page, it also suggests the corresponding current page (the plugin's reference page, with the action's anchor, or the entry in the `TUTORIALS` table in its script) once a request to the site shows that page exists in the version being served, and for a plugin with no reference page it points to the rachis Library.
-The old install pages (`/<release>/install/` and the pages under it) don't get the notice: the page's script redirects them to https://install.qiime2.org.
+Old install pages suggest https://library.rachis.org/install/qiime2, and the old data-resources page suggests https://library.rachis.org/data-resources.
+A suggestion appears in a highlighted box under "Interested in the most up-to-date documentation?".
 To try it on a pull request's preview build, put the old-docs path after the preview's `/en/<PR number>/` prefix (e.g. `/en/<PR number>/2024.10/tutorials/moving-pictures/`); suggestions then come from the preview's own pages.
 
 `make html` also runs `add_plausible.py` on the build output, after `404.html` and before the data are copied in: it adds the snippet for the Plausible site `docs.qiime2.org` at https://stats.rachis.org to every page, because the book theme's `analytics_plausible` option can't add the inline `plausible.init()` call that the tracker needs.
